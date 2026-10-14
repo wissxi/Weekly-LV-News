@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warmap test</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.js","three/addons/":"./assets/vendor/three/addons/"}}</script>
+<style>
+  html,body{margin:0;height:100%;background:#08090b;color:#e9e3d6;font-family:'JetBrains Mono',monospace}
+  #map{position:fixed;inset:0}
+  #ui{position:fixed;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:6px;z-index:10}
+  #ui button{font:600 11px 'JetBrains Mono',monospace;letter-spacing:.08em;color:#e9e3d6;background:rgba(20,22,26,.8);
+    border:1px solid rgba(255,255,255,.15);border-radius:6px;padding:6px 10px;cursor:pointer}
+  #ui button.on{background:#d9412b;border-color:#d9412b}
+  #cover{position:fixed;left:0;top:0;bottom:0;width:40%;background:linear-gradient(90deg,rgba(10,10,11,.85),rgba(10,10,11,.55));
+    border-right:1px solid rgba(255,255,255,.08);display:none;z-index:5}
+  #cover.on{display:block}
+  #nogl{position:fixed;inset:0;display:none;place-items:center}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="cover"></div>
+<div id="ui"></div>
+<div id="nogl">WebGL недоступен</div>
+<script type="module">
+import { createWarMap } from './assets/js/warmap.js';
+
+const BASE_OWNERS = { 'four-dragons':'yakuza', 'royal-casino':'yakuza', 'come-a-lot':'yakuza', 'strip':'yakuza',
+                      'old-strip':'rusmafia', 'pilgrim':'rusmafia', 'linden-side':'rusmafia' };
+const STATES = [
+  { focus:'royal-casino', zoom:1.25, owners:BASE_OWNERS, contested:[], units:[{type:'rusmafia',at:'royal-casino',n:2},{type:'yakuza',at:'four-dragons',n:2}], incidents:[{at:'royal-casino',label:'06.10 · 19:20 · «предложение»'}], emergency:false, caption:'06.10 · визит к Royal Casino' },
+  { focus:'come-a-lot', zoom:1.3, owners:BASE_OWNERS, contested:[{at:'come-a-lot',by:['yakuza','rusmafia']},{at:'royal-casino',by:['yakuza','rusmafia']}], units:[{type:'ambulance',at:'come-a-lot',n:1},{type:'rusmafia',at:'come-a-lot',n:2}], incidents:[{at:'come-a-lot',label:'07.10 · 23:40 · стрельба'}], emergency:false, caption:'07.10 · стрельба в Come-A-Lot' },
+  { focus:'strip', zoom:1.05, owners:{...BASE_OWNERS}, contested:[{at:'pilgrim',by:['yakuza','rusmafia']},{at:'old-strip',by:['yakuza','rusmafia']},{at:'caligulas',by:['yakuza','rusmafia']}], units:[{type:'yakuza',at:'strip',n:5},{type:'swat',at:'strip',n:2},{type:'police',at:'come-a-lot',n:3},{type:'fbi',at:'four-dragons',n:2}], incidents:[{at:'strip',label:'08.10 · колонна Yakuza'},{at:'four-dragons',label:'08.10 · FBI на месте'}], emergency:false, caption:'08.10 · ответ Yakuza' },
+  { focus:null, zoom:0.9, owners:{...BASE_OWNERS}, contested:[{at:'pilgrim',by:['yakuza','rusmafia']},{at:'old-strip',by:['yakuza','rusmafia']},{at:'caligulas',by:['yakuza','rusmafia']},{at:'redsands-east',by:['third','rusmafia']},{at:'linden-side',by:['third','rusmafia']},{at:'rockshore',by:['third','yakuza']}], units:[{type:'army',at:'kacc',n:2},{type:'armytruck',at:'freight-depot',n:1},{type:'army',at:'airport',n:2},{type:'swat',at:'strip',n:2},{type:'police',at:'redsands-east',n:2}], incidents:[{at:'redsands-east',label:'09.10 · третьи стороны'},{at:'kacc',label:'09.10 · блокпосты LVA'}], emergency:false, caption:'09.10 · город втягивается' },
+  { focus:'strip', zoom:0.95, owners:{...BASE_OWNERS}, contested:[{at:'pilgrim',by:['yakuza','rusmafia']},{at:'old-strip',by:['yakuza','rusmafia']},{at:'caligulas',by:['yakuza','rusmafia']},{at:'redsands-east',by:['third','rusmafia']},{at:'linden-side',by:['third','rusmafia']},{at:'rockshore',by:['third','yakuza']}], units:[{type:'army',at:'strip',n:3},{type:'armytruck',at:'strip',n:1},{type:'army',at:'kacc',n:2},{type:'army',at:'airport',n:2},{type:'army',at:'freight-depot',n:1},{type:'swat',at:'caligulas',n:2},{type:'fbi',at:'four-dragons',n:1}], incidents:[{at:'strip',label:'10.10 · 14:00 · режим ЧП'}], emergency:true, caption:'10.10 · чрезвычайное положение' },
+  { focus:null, zoom:0.9, owners:{...BASE_OWNERS, 'pilgrim':'yakuza'}, contested:[], units:[{type:'army',at:'strip',n:2},{type:'army',at:'kacc',n:1},{type:'army',at:'airport',n:1},{type:'police',at:'come-a-lot',n:2}], incidents:[{at:'pilgrim',label:'11.10 · тишина'}], emergency:true, caption:'11.10 · перемирие де-факто' },
+  { focus:'four-dragons', zoom:1.1, owners:{...BASE_OWNERS, 'pilgrim':'yakuza'}, contested:[], units:[{type:'army',at:'strip',n:1},{type:'police',at:'four-dragons',n:1}], incidents:[{at:'four-dragons',label:'12.10 · выход из семьи'}], emergency:true, caption:'12.10 · ЧП продлено до 15.10' },
+];
+
+const map = createWarMap(document.getElementById('map'), { states: STATES, labels: true, interactive: true });
+if (!map) document.getElementById('nogl').style.display = 'grid';
+
+const ui = document.getElementById('ui');
+const btns = STATES.map((s, i) => {
+  const b = document.createElement('button');
+  b.textContent = 'S' + (i + 1);
+  b.title = s.caption;
+  b.onclick = () => { map?.setState(i); mark(); };
+  ui.appendChild(b);
+  return b;
+});
+function mark() { btns.forEach((b, i) => b.classList.toggle('on', map && map.state === i)); }
+let covered = false;
+const ib = document.createElement('button');
+ib.textContent = 'insets left 40%';
+ib.onclick = () => {
+  covered = !covered;
+  ib.classList.toggle('on', covered);
+  document.getElementById('cover').classList.toggle('on', covered);
+  map?.setInsets({ left: covered ? 0.4 : 0 });
+};
+ui.appendChild(ib);
+const eb = document.createElement('button');
+eb.textContent = 'emergency';
+eb.onclick = () => { map?.setState(4); mark(); };
+ui.appendChild(eb);
+mark();
+
+window.__map = map;
+window.__setState = (i, instant = true) => { map?.setState(i, { instant }); mark(); };
+window.__setInsets = (o) => {
+  covered = !!(o && o.left);
+  document.getElementById('cover').classList.toggle('on', covered);
+  map?.setInsets(o || {});
+};
+</script>
+</body>
+</html>
