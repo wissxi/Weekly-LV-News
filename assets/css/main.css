@@ -165,8 +165,16 @@ strong { font-weight: 600; color: #fff; }
 .bar__toc:hover { background: rgba(255, 255, 255, 0.07); border-color: rgba(236, 230, 218, 0.35); }
 .bar__toc svg { width: 14px; height: 14px; }
 
-.bar__progress {
-    position: absolute; left: 0; bottom: -1px; height: 2px; width: 100%;
+/* Полоска прогресса живёт отдельно от шапки: шапка прячется, полоска остаётся у края экрана */
+.progress {
+    position: fixed; left: 0; right: 0; top: 0; z-index: 61;
+    height: 3px; pointer-events: none;
+    transform: translateY(calc(var(--bar-h) - 2px));
+    transition: transform 0.45s var(--ease-out);
+}
+.bar.is-hidden + .progress { transform: translateY(0); }
+.progress__fill {
+    height: 100%; width: 100%;
     transform-origin: 0 50%; transform: scaleX(0);
     background: linear-gradient(90deg, var(--shu), var(--shu-glow));
     box-shadow: 0 0 12px rgba(255, 90, 63, 0.6);

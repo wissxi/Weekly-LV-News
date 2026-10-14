@@ -108,8 +108,8 @@ export function topBar(c) {
   </a>
   <div class="bar__chapter" id="bar-chapter" aria-live="polite"></div>
   <button class="bar__toc" type="button" id="toc-open" aria-haspopup="dialog" aria-controls="toc">${icons.toc}<span>Оглавление</span></button>
-  <div class="bar__progress" id="bar-progress"></div>
-</header>`;
+</header>
+<div class="progress" aria-hidden="true"><div class="progress__fill" id="bar-progress"></div></div>`;
 }
 
 export function toc(c) {
