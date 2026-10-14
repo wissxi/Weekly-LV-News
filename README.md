@@ -68,6 +68,17 @@ python3 -m http.server 8000
 На бесплатном плане репозиторий придётся сделать публичным
 (Settings → General → Danger Zone → Change visibility).
 
+## Настоящие 3D-модели из игры
+
+Скрипт `tools/extract-models.ps1` достаёт из клиента Evolve модели скинов фигурантов и машин
+фракций (DFF + TXD), а также превью скинов из меню аукциона. В игре он ничего не меняет.
+
+1. Скачайте `tools/extract-models.ps1` (на GitHub: файл → кнопка Download raw file).
+2. Правый клик по файлу → «Выполнить с помощью PowerShell».
+3. Скрипт сам найдёт клиент в `D:\EvolveRolePlay\packs\LowPC` (или спросит путь) и положит
+   на рабочий стол папку `evolve-models` и архив `evolve-models.zip`.
+4. Пришлите архив в чат или загрузите в репозиторий в папку `raw/`.
+
 ## Лицензии
 
 three.js (MIT), GSAP (бесплатная лицензия GreenSock), Lenis (MIT).
