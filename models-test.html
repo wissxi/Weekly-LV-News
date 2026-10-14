@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8"><title>models test</title>
+<style>html,body{margin:0;background:#16171a;color:#ddd;font:13px sans-serif}canvas{display:block}#l{position:fixed;left:8px;top:8px}</style>
+<script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.js","three/addons/":"./assets/vendor/three/addons/"}}</script>
+</head><body><div id="l"></div><script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const q = new URLSearchParams(location.search);
+const file = q.get('m') || '13983';
+const yaw = +(q.get('yaw') || 0);
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping;
+document.body.appendChild(r.domElement);
+const s = new THREE.Scene(); s.add(new THREE.HemisphereLight(0xffffff, 0x333333, 1.6)); const d = new THREE.DirectionalLight(0xffffff, 2.2); d.position.set(3, 5, 4); s.add(d);
+const cam = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.05, 100);
+new GLTFLoader().load(`assets/models/${file}.glb`, (g) => {
+  const o = g.scene; o.rotation.y = yaw * Math.PI / 180; s.add(o);
+  const b = new THREE.Box3().setFromObject(o), c = b.getCenter(new THREE.Vector3()), sz = b.getSize(new THREE.Vector3());
+  const dist = Math.max(sz.x, sz.y, sz.z) * 2.2; cam.position.set(c.x + dist * 0.5, c.y + dist * 0.25, c.z + dist); cam.lookAt(c);
+  document.getElementById('l').textContent = file + ' ' + sz.toArray().map(v => v.toFixed(2)).join(' x ');
+  r.render(s, cam); window.__ok = true;
+}, undefined, (e) => { document.getElementById('l').textContent = 'ERR ' + e.message; });
+</script></body></html>

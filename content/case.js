@@ -18,7 +18,7 @@ export default {
     kanji: '縄張り',
     deck: 'Главный редактор {paper} провёл неделю новичком в семье Yakuza. За это время спор о границах у Royal Casino дошёл до армейских блокпостов и режима чрезвычайного положения.',
     author: { name: 'Core Moon', role: 'Главный редактор LV News' },
-    director: { name: 'Martin Reeves', role: 'Генеральный директор LV News' },
+    director: { name: 'Rafael Romanov', role: 'Генеральный директор LV News' },
   },
 
   frames: {

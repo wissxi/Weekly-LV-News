@@ -258,13 +258,36 @@ function openDossier(id, from) {
     dossier.querySelector('.dossier__media').innerHTML = d.media;
     dossier.querySelector('.dossier__body').innerHTML = d.body;
     hydrateFrames(dossier);
+    mountViewer(dossier.querySelector('[data-viewer]'), d.tone);
     dossierReturn = from || null;
     dossier.classList.add('is-open');
     lenis?.stop();
     dossier.querySelector('.dossier__close').focus();
 }
+// 3D-модели скина и машины из клиента Evolve (assets/models)
+const RIM = { yakuza: '#d9412b', rusmafia: '#6f9ccf', police: '#3d6bff', fbi: '#e8c547', army: '#8f9b6a', gov: '#c8b07a', medic: '#5cc2b4' };
+let viewer = null;
+async function mountViewer(host, tone) {
+    viewer?.dispose(); viewer = null;
+    if (!host) return;
+    let mod;
+    try { mod = await import('./viewer.js'); } catch { return; }
+    if (!dossier.classList.contains('is-open')) return;
+    const v = mod.createViewer(host, { rim: RIM[tone] || '#d9412b' });
+    viewer = v;
+    const urls = { skin: `assets/models/skins/${host.dataset.skin}.glb`, car: `assets/models/cars/${host.dataset.car}.glb` };
+    const show = async (kind) => {
+        host.querySelectorAll('[data-model]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.model === kind)));
+        const ok = await v.load(urls[kind], { car: kind === 'car' });
+        if (viewer === v) host.classList.toggle('has-3d', ok);
+    };
+    host.querySelector('.viewer__tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-model]'); if (b) show(b.dataset.model); });
+    show('skin');
+}
+
 function closeDossier() {
     if (!dossier.classList.contains('is-open')) return;
+    viewer?.dispose(); viewer = null;
     dossier.classList.remove('is-open');
     lenis?.start();
     dossierReturn?.focus({ preventScroll: true });

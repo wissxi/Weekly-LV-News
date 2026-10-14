@@ -9,6 +9,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 /* ------------------------------------------------------------------ data */
 
@@ -450,6 +451,31 @@ function buildVehicle(type) {
   const lightGeo = mergeGeometries(light.map((g) => { strip(g); g.deleteAttribute('normal'); if (!g.attributes.aStrobe) g.setAttribute('aStrobe', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count), 1)); return g; }));
   body.concat(light).forEach((g) => g.dispose());
   return { bodyGeo, lightGeo, ring: ring * VS, L: L * VS };
+}
+
+/* Огни для настоящих моделей машин: мигалки на крыше, фары и стопы по габаритам модели */
+function realLights(type, L, W, H) {
+  const out = [];
+  const box = (w, h, d, x, y, z, light, strobe = 0) => out.push(part(w, h, d, x, y, z, null, light, strobe));
+  const hl = (y, head = HEAD, tail = TAIL) => {
+    box(0.05, 0.1, 0.3, L / 2 + 0.02, y, W * 0.32, head); box(0.05, 0.1, 0.3, L / 2 + 0.02, y, -W * 0.32, head);
+    box(0.05, 0.1, 0.3, -L / 2 - 0.02, y, W * 0.32, tail); box(0.05, 0.1, 0.3, -L / 2 - 0.02, y, -W * 0.32, tail);
+  };
+  const top = H + 0.04;
+  switch (type) {
+    case 'police': box(0.3, 0.12, W * 0.3, -L * 0.04, top, W * 0.17, RED, 1); box(0.3, 0.12, W * 0.3, -L * 0.04, top, -W * 0.17, BLUE, 2); hl(H * 0.5); break;
+    case 'swat': box(0.2, 0.12, 0.26, L * 0.4, top, W * 0.36, RED, 1); box(0.2, 0.12, 0.26, L * 0.4, top, -W * 0.36, BLUE, 2);
+      box(0.2, 0.12, 0.26, -L * 0.42, top, W * 0.36, BLUE, 2); box(0.2, 0.12, 0.26, -L * 0.42, top, -W * 0.36, RED, 1); hl(H * 0.42); break;
+    case 'fbi': box(0.05, 0.1, 0.24, L / 2 + 0.03, H * 0.42, 0.2, RED, 1); box(0.05, 0.1, 0.24, L / 2 + 0.03, H * 0.42, -0.2, BLUE, 2); hl(H * 0.5); break;
+    case 'ambulance': box(0.24, 0.12, 0.26, L * 0.12, top, W * 0.38, RED, 1); box(0.24, 0.12, 0.26, L * 0.12, top, -W * 0.38, WHITE, 2);
+      box(0.24, 0.12, 0.26, -L * 0.45, top, W * 0.38, WHITE, 2); box(0.24, 0.12, 0.26, -L * 0.45, top, -W * 0.38, RED, 1); hl(H * 0.35); break;
+    case 'army': case 'armytruck': hl(H * 0.45, [1.6, 1.45, 1.1], [1.6, 0.06, 0.04]); break;
+    case 'yakuza': hl(H * 0.45, HEAD, [5, 0.12, 0.07]); break;
+    default: hl(H * 0.45, HEAD, [2.4, 0.3, 0.05]);
+  }
+  const geo = mergeGeometries(out.map((g) => { g.deleteAttribute('uv'); g.deleteAttribute('normal'); if (!g.attributes.aStrobe) g.setAttribute('aStrobe', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count), 1)); return g; }));
+  out.forEach((g) => g.dispose());
+  return geo;
 }
 
 /* -------------------------------------------------------------- shaders */
@@ -974,6 +1000,43 @@ export function createWarMap(container, { states = [], labels = true, interactiv
     body.frustumCulled = light.frustumCulled = false;
     scene.add(body, light);
     vehicles[t] = { ...v, body, light };
+  }
+  // Настоящие модели из клиента Evolve: подменяют процедурные машинки после загрузки
+  const realMat = track(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.15, flatShading: true }));
+  const loader = new GLTFLoader();
+  const base = new URL('../models/tokens/', import.meta.url);
+  for (const t of VTYPES) {
+    loader.load(new URL(`${t}.glb`, base).href, (gltf) => {
+      if (disposed) return;
+      let mesh = null;
+      gltf.scene.traverse((o) => { if (o.isMesh && !mesh) mesh = o; });
+      if (!mesh) return;
+      mesh.updateWorldMatrix(true, false);
+      const src = mesh.geometry, n = src.attributes.position.count;
+      const pos = new Float32Array(n * 3), v = new THREE.Vector3();
+      for (let i = 0; i < n; i++) { v.fromBufferAttribute(src.attributes.position, i).applyMatrix4(mesh.matrixWorld); pos[i * 3] = v.x; pos[i * 3 + 1] = v.y; pos[i * 3 + 2] = v.z; }
+      const col = new Float32Array(n * 3);
+      const ca = src.attributes.color;
+      for (let i = 0; i < n; i++) { col[i * 3] = ca.getX(i); col[i * 3 + 1] = ca.getY(i); col[i * 3 + 2] = ca.getZ(i); }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      geo.setIndex(src.index ? Array.from(src.index.array) : null);
+      geo.computeBoundingBox();
+      const bb = geo.boundingBox, len = bb.max.x - bb.min.x;
+      const V = vehicles[t];
+      const k = V.L / len;
+      geo.translate(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2);
+      geo.scale(k, k, k);
+      geo.computeBoundingBox();
+      const sz = geo.boundingBox.getSize(new THREE.Vector3());
+      const lights = realLights(t, sz.x, sz.z, sz.y);
+      lights.setAttribute('aPhase', V.lightGeo.attributes.aPhase);
+      V.body.geometry.dispose(); V.light.geometry.dispose();
+      V.body.geometry = track(geo); V.body.material = realMat;
+      V.light.geometry = track(lights); V.lightGeo = lights;
+      src.dispose();
+    }, undefined, () => {});
   }
   let units = []; // live unit tokens
 

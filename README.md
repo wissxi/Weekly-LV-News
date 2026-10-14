@@ -52,7 +52,7 @@ python3 -m http.server 8000
 
 Всё в `content/case.js`. Имена подставляются из одного места:
 
-- `meta.director.name`: генеральный директор. Сейчас стоит **Martin Reeves**, замените на настоящий ник;
+- `meta.director.name`: генеральный директор (Rafael Romanov);
 - `meta.author`: автор (Core Moon);
 - `cast[]`: фигуранты. В тексте на них ссылаются метки `{@akane}`, `{@akane.nick}` и так далее.
 
@@ -68,16 +68,23 @@ python3 -m http.server 8000
 На бесплатном плане репозиторий придётся сделать публичным
 (Settings → General → Danger Zone → Change visibility).
 
-## Настоящие 3D-модели из игры
+## Модели из игры
 
-Скрипт `tools/extract-models.ps1` достаёт из клиента Evolve модели скинов фигурантов и машин
-фракций (DFF + TXD), а также превью скинов из меню аукциона. В игре он ничего не меняет.
+В `assets/models/` лежат модели из клиента Evolve RP, сконвертированные в GLB:
 
-1. Скачайте `tools/extract-models.ps1` (на GitHub: файл → кнопка Download raw file).
-2. Правый клик по файлу → «Выполнить с помощью PowerShell».
-3. Скрипт сам найдёт клиент в `D:\EvolveRolePlay\packs\LowPC` (или спросит путь) и положит
-   на рабочий стол папку `evolve-models` и архив `evolve-models.zip`.
-4. Пришлите архив в чат или загрузите в репозиторий в папку `raw/`.
+- `skins/<id>.glb`: скины фигурантов. Открываются в досье, их можно крутить мышкой;
+- `cars/<id>.glb`: машины фракций, вкладка «Машина» в досье;
+- `tokens/<тип>.glb`: облегчённые машины для 3D-карты войны.
+
+Портреты линейки `frames/P1.webp` … `P7.webp` отрендерены из этих же скинов
+(`tools/render-portrait.html`).
+
+Как добавить новые модели для следующего выпуска:
+
+1. Впишите ID в начало `tools/extract-models.ps1`, запустите его (правый клик → «Выполнить с помощью PowerShell»).
+2. Сконвертируйте: `cd tools && npm install`, затем
+   `node dff2glb.js model.dff model.txd ../assets/models/skins/13983.glb skin`
+   (для машины: `car '#цвет1' '#цвет2' 256`).
 
 ## Лицензии
 

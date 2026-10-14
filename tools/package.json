@@ -1,0 +1,6 @@
+{
+  "name": "weekly-investigation-tools",
+  "private": true,
+  "description": "Конвертер моделей GTA SA (DFF + TXD) в GLB для сайта выпуска",
+  "dependencies": { "rw-parser": "2.0.0", "pngjs": "7.0.0", "jpeg-js": "0.4.4" }
+}

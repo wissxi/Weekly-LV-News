@@ -277,7 +277,14 @@ export function dossierContent(p, c) {
     const nick = p.nick && p.nick !== '—' ? p.nick : null;
     return {
         tone,
-        media: `${frameHTML(p.portrait, c.frames, { tone, eager: true })}${silhouette()}`,
+        media: `<div class="viewer" data-viewer data-skin="${esc(p.skin)}" data-car="${esc(p.vehicle)}">
+          ${frameHTML(p.portrait, c.frames, { tone, eager: true })}${silhouette()}
+          <div class="viewer__tabs" role="group" aria-label="Модель">
+            <button type="button" data-model="skin" aria-pressed="true">Скин</button>
+            <button type="button" data-model="car" aria-pressed="false">Машина</button>
+          </div>
+          <p class="viewer__hint">Модели из клиента Evolve RP. Потяните, чтобы повернуть</p>
+        </div>`,
         body: `<div class="dossier__faction"><span class="dot"></span>${esc(p.faction)}</div>
       <h3 class="dossier__name" id="dossier-name">${esc(p.name)}</h3>
       <div class="dossier__nick">${nick ? esc(nick) + ', ' : 'Имя не раскрывается, '}рост ${esc(p.height || '?')} см</div>
