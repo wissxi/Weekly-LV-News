@@ -145,11 +145,11 @@ export function hero(c) {
   </div>
   <div class="hero__inner">
     <div>
+      <div class="hero__kanji" aria-hidden="true">${esc(m.kanji)}</div>
       <h1 class="hero__title" style="--len:${longest(m.title)}" aria-label="${esc(m.title)}">${title}</h1>
       <p class="hero__deck">${md(m.deck)}</p>
       <p class="hero__by"><b>${esc(m.author.name)}</b>, ${esc(lowerFirst(m.author.role))}<br><span>${esc(humanDate(m.date))}${m.readTime ? `, ${esc(m.readTime)} чтения` : ''}</span></p>
     </div>
-    <div class="hero__kanji" aria-hidden="true">${esc(m.kanji)}</div>
   </div>
 </header>`;
 }
