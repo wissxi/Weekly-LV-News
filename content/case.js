@@ -49,7 +49,7 @@ export default {
 
   cast: [
     {
-      id: 'akane', name: 'Akane Moriyama', nick: 'Akane_Moriyama',
+      id: 'akane', name: 'Valera Fronzi', nick: 'Valera_Fronzi',
       faction: 'Yakuza', factionKey: 'yakuza', role: 'Глава семьи (оябун)',
       skin: 13983, skinName: 'Luna Tone', vehicle: 12592, vehicleName: 'Nissan Cedric Y33',
       portrait: 'P1', height: 168,
@@ -57,11 +57,11 @@ export default {
       detail: 'За неделю ни разу не повысила голос.',
     },
     {
-      id: 'viktor', name: 'Viktor Gromov', nick: 'Viktor_Gromov',
-      faction: 'Русская мафия', factionKey: 'rusmafia', role: 'Лидер, «Гром»',
+      id: 'viktor', name: 'Eazy Blackwood', nick: 'Eazy_Blackwood',
+      faction: 'Русская мафия', factionKey: 'rusmafia', role: 'Лидер',
       skin: 13943, skinName: '2PAC', vehicle: 12588, vehicleName: 'Mercedes-Benz E500 W124',
       portrait: 'P2', height: 188,
-      bio: 'Лидер Русской мафии, в своём кругу его зовут «Гром». Держит Old Venturas Strip, Pilgrim и Linden Side. Публично за неделю не высказался ни разу.',
+      bio: 'Лидер Русской мафии. Держит Old Venturas Strip, Pilgrim и Linden Side. Публично за неделю не высказался ни разу.',
       detail: 'Его E500 W124 на Strip узнают раньше, чем его самого.',
     },
     {
@@ -73,7 +73,7 @@ export default {
       detail: 'На любой вопрос отвечал одним словом: «Работаем».',
     },
     {
-      id: 'james', name: 'Nathan James', nick: 'Nathan_James',
+      id: 'james', name: 'Lewis Armstrong', nick: 'Lewis_Armstrong',
       faction: 'FBI', factionKey: 'fbi', role: 'Специальный агент',
       skin: 13923, skinName: 'Agent James', vehicle: 12645, vehicleName: 'FBI Audi RS 6 C8',
       portrait: 'P4', height: 181,
@@ -81,7 +81,7 @@ export default {
       detail: 'В комментариях прессе называл обе семьи одинаково: «стороны».',
     },
     {
-      id: 'hale', name: 'Robert Hale', nick: 'Robert_Hale',
+      id: 'hale', name: 'Reinhard Hartmann', nick: 'Reinhard_Hartmann',
       faction: 'LV Army', factionKey: 'army', role: 'Генерал',
       skin: 13931, skinName: 'General Army LV', vehicle: 12533, vehicleName: 'Hummer H1',
       portrait: 'P5', height: 179,
@@ -89,7 +89,7 @@ export default {
       detail: 'Приказы отдаёт у капота Hummer H1, без мегафона.',
     },
     {
-      id: 'ellison', name: 'Richard Ellison', nick: 'Richard_Ellison',
+      id: 'ellison', name: 'Carl Village', nick: 'Carl_Village',
       faction: 'Правительство', factionKey: 'gov', role: 'Губернатор штата Saint-Louis',
       skin: 13920, skinName: 'Mayor', vehicle: 12530, vehicleName: 'Cadillac Escalade',
       portrait: 'P6', height: 176,
@@ -97,7 +97,7 @@ export default {
       detail: 'Перед интервью сам положил телефон экраном вниз.',
     },
     {
-      id: 'hart', name: 'Emily Hart', nick: 'Emily_Hart',
+      id: 'hart', name: 'Lisa Akana', nick: 'Lisa_Akana',
       faction: 'Medics', factionKey: 'medic', role: 'Врач',
       skin: 13930, skinName: 'Nurse', vehicle: 12638, vehicleName: 'Ford E250 Ambulance',
       portrait: 'P7', height: 165,
