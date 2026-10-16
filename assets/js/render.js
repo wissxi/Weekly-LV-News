@@ -102,7 +102,7 @@ function documentHTML(doc, { kind = 'order', state = 'Saint-Louis', city = 'Las 
 export function topBar(c) {
     return `<header class="bar" id="bar">
   <a class="logo" href="#top" aria-label="${esc(c.meta.paperFull)}, в начало">
-    <span class="logo__mark" aria-hidden="true"></span>
+    <img class="logo__mark" src="assets/img/logo.svg" alt="" width="19" height="22">
     <span class="logo__word">${esc(c.meta.paper)}</span>
     <span class="logo__sub">${esc(c.meta.rubric)}</span>
   </a>
@@ -472,7 +472,7 @@ export function footer(c) {
     return `<footer class="foot">
   <div class="foot__inner">
     <div>
-      <a class="logo" href="#top"><span class="logo__mark" aria-hidden="true"></span><span class="logo__word">${esc(c.meta.paper)}</span></a>
+      <a class="logo" href="#top"><img class="logo__mark" src="assets/img/logo.svg" alt="" width="19" height="22"><span class="logo__word">${esc(c.meta.paper)}</span></a>
       <p>«${esc(c.meta.title)}», ${esc(lowerFirst(c.meta.rubric))} ${esc(c.meta.issue)}, ${esc(humanDate(c.meta.date))}. Текст и расследование: ${esc(c.meta.author.name)}, ${esc(lowerFirst(c.meta.author.role))}. Поручение: ${esc(c.meta.director.name)}, ${esc(lowerFirst(c.meta.director.role))}.</p>
       <p>Все события, персонажи и организации являются частью ролевой игры на сервере Evolve RP. Совпадения с реальными людьми случайны.</p>
     </div>
